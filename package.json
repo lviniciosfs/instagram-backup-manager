@@ -1,0 +1,15 @@
+{
+  "name": "instagram-backup-manager",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test --test-coverage-include='move-file.js' --test-coverage-include='trash.js' --test-coverage-include='server.js' --test-coverage-include='public/move-destination.js'"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

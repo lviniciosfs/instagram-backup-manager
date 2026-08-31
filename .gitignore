@@ -1,0 +1,10 @@
+node_modules/
+config.json
+.DS_Store
+*.log
+
+.env
+.env.local
+coverage/
+.vscode/
+.idea/

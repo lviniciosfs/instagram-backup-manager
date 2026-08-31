@@ -1,0 +1,8 @@
+{
+  "folders": [
+    { "name": "Backup 1", "path": "/Users/you/Downloads/instagram-yourhandle-part1/media" },
+    { "name": "Backup 2", "path": "/Users/you/Downloads/instagram-yourhandle-part2/media" },
+    { "name": "Backup 3", "path": "/Users/you/Downloads/instagram-yourhandle-part3/media" }
+  ],
+  "moveDestination": ""
+}

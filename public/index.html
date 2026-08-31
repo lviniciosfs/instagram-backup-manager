@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Backup Manager</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">◎</div>
+      <div><strong>Backup Manager</strong><span>Instagram Media</span></div>
+    </div>
+
+    <nav>
+      <button class="nav active" data-filter="all"><span>▦</span> Todos <b id="allCount">0</b></button>
+      <button class="nav" data-filter="image"><span>▧</span> Fotos <b id="photoCount">0</b></button>
+      <button class="nav" data-filter="video"><span>▷</span> Vídeos <b id="videoCount">0</b></button>
+      <button class="nav" id="duplicatesBtn"><span>⌘</span> Duplicados</button>
+    </nav>
+
+    <div class="section-title">CATEGORIA</div>
+    <div id="categoryNav"></div>
+
+    <div class="section-title">BACKUPS</div>
+    <div id="folderNav"></div>
+
+    <button class="settings" id="settingsBtn">⚙ Configurar pastas</button>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1>Sua biblioteca</h1>
+        <p id="summary">Carregando arquivos...</p>
+      </div>
+      <div class="header-actions">
+        <label class="search">⌕ <input id="search" placeholder="Buscar arquivos..." /></label>
+        <button class="icon-btn" id="refreshBtn" title="Atualizar">↻</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="chips">
+        <button class="chip active" data-filter="all">Tudo</button>
+        <button class="chip" data-filter="image">Fotos</button>
+        <button class="chip" data-filter="video">Vídeos</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="chip" id="hideDuplicatesToggle" title="Ocultar cópias duplicadas, mantendo apenas a mais recente de cada uma">Ocultar duplicados</button>
+        <select id="sort">
+          <option value="newest">Mais recentes</option>
+          <option value="oldest">Mais antigos</option>
+          <option value="largest">Maiores</option>
+          <option value="name">Nome</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="empty" class="empty hidden">
+      <div class="empty-icon">▧</div>
+      <h2>Nenhuma mídia encontrada</h2>
+      <p>Configure suas três pastas de backup. O app procura automaticamente a pasta <code>media</code> dentro de cada uma.</p>
+      <button id="emptySettings">Configurar pastas</button>
+    </div>
+
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <div id="selectionBar" class="selection-bar hidden">
+    <span><b id="selectedCount">0</b> selecionados</span>
+    <div>
+      <button id="clearSelection">Cancelar</button>
+      <button id="backupPhotos" title="Mover para ~/Documents/backup-fotos">Backup Fotos</button>
+      <button id="moveSelected">Mover</button>
+      <button class="danger" id="deleteSelected" title="Move para a Lixeira do macOS">Lixeira</button>
+    </div>
+  </div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-head">
+        <div><h2>Pastas de backup</h2><p>Informe a pasta principal de cada backup ou diretamente sua pasta <code>media</code>.</p></div>
+        <button value="cancel" class="close">×</button>
+      </div>
+      <div id="folderInputs"></div>
+      <button type="button" id="addFolderRow" class="secondary add-folder">+ Adicionar pasta</button>
+      <label class="destination-row">Pasta para mover arquivos
+        <span><input id="moveDestination" placeholder="Nenhuma pasta selecionada"><button type="button" id="chooseSettingsDestination">Escolher pasta</button></span>
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary">Cancelar</button>
+        <button value="default" id="saveSettings">Salvar e indexar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="viewer">
+    <button class="viewer-close" id="viewerClose" aria-label="Fechar">×</button>
+    <button class="viewer-close viewer-autoplay" id="viewerAutoplayToggle" aria-label="Pausar avanço automático" title="Pausar avanço automático">⏸</button>
+    <button class="viewer-nav viewer-prev" id="viewerPrev" aria-label="Anterior">‹</button>
+    <div id="viewerContent"></div>
+    <button class="viewer-nav viewer-next" id="viewerNext" aria-label="Próximo">›</button>
+    <div id="viewerMeta"></div>
+    <button class="viewer-move" id="viewerMove">Mover</button>
+    <button class="viewer-move" id="viewerBackup" title="Mover para ~/Documents/backup-fotos">Backup</button>
+  </dialog>
+
+  <dialog id="moveDialog">
+    <form method="dialog" id="moveForm">
+      <div class="dialog-head"><div><h2>Mover arquivos</h2><p id="moveDescription">Escolha pasta de destino.</p></div><button value="cancel" class="close">×</button></div>
+      <label class="destination-row">Pasta de destino
+        <span><input id="moveDestinationInput" required placeholder="Selecione uma pasta"><button type="button" id="chooseMoveDestination">Escolher pasta</button></span>
+      </label>
+      <p id="moveError" class="form-error hidden"></p>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Cancelar</button><button value="default" id="confirmMove">Mover</button></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
