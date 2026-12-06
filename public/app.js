@@ -5,14 +5,15 @@ let filter = "all";
 let folderFilter = null;
 let categoryFilter = null;
 let selected = new Set();
+let duplicatesOnly = false;
 let duplicateIds = null;
 let viewerItems = [];
 let viewerIndex = -1;
 let moveIds = [];
 
-// "Duplicados" (nav, exclusive view) shows ONLY duplicate files. This is a
-// separate, combinable toggle: hide every duplicate copy except the newest
-// in each group, while still respecting whatever other filters are active.
+// "Duplicados" (category) shows ONLY files that have at least one identical
+// copy and combines with the type, folder, search and sort filters. This is a
+// separate toggle: hide every duplicate copy except the newest in each group.
 let hideDuplicates = false;
 let duplicateGroupsCache = null;
 let duplicateExtraIds = null;
@@ -66,14 +67,17 @@ async function load() {
   duplicateExtraIds = null;
   visibleCount = PAGE_SIZE;
   renderSidebar();
-  if (hideDuplicates) {
+  if (hideDuplicates || duplicatesOnly) {
     $("#summary").textContent = "Calculando duplicados...";
-    duplicateExtraIds = computeDuplicateExtraIds(await ensureDuplicateGroups());
+    const groups = await ensureDuplicateGroups();
+    duplicateExtraIds = computeDuplicateExtraIds(groups);
+    if (duplicatesOnly) duplicateIds = computeDuplicateIds(groups);
+    renderSidebar();
   }
   render();
 }
 
-// Cached across findDuplicates() and the hide-duplicates toggle so switching
+// Cached across toggleDuplicatesOnly() and the hide-duplicates toggle so switching
 // between them (or toggling hide-duplicates on/off) doesn't recompute
 // SHA-256 hashes for the whole library more than once per load().
 async function ensureDuplicateGroups() {
@@ -87,6 +91,10 @@ async function ensureDuplicateGroups() {
 // already newest-first-sorted library), so keeping items[0] and hiding the
 // rest means: always keep the newest copy visible, hide the older redundant
 // ones.
+function computeDuplicateIds(groups) {
+  return new Set(groups.flatMap(g => g.items.map(x => x.id)));
+}
+
 function computeDuplicateExtraIds(groups) {
   return new Set(groups.flatMap(g => g.items.slice(1).map(x => x.id)));
 }
@@ -126,7 +134,6 @@ function renderSidebar() {
     visibleCount = PAGE_SIZE;
     folderFilter = Number(btn.dataset.folder);
     filter = "all";
-    duplicateIds = null;
     syncFilters();
     renderSidebar();
     render();
@@ -141,16 +148,22 @@ function renderSidebar() {
       <span class="folder-dot"></span>
       <span>${CATEGORY_LABELS[c]}</span>
       <b>${categoryCounts[c]}</b>
-    </button>`).join("");
+    </button>`).join("") + `
+    <button class="folder-btn duplicates-category ${duplicatesOnly ? "active" : ""}" data-duplicates="1" title="Mostrar só fotos e vídeos com cópia idêntica">
+      <span class="folder-dot"></span>
+      <span>Duplicados</span>
+      <b>${duplicateIds ? duplicateIds.size : duplicateGroupsCache ? computeDuplicateIds(duplicateGroupsCache).size : "…"}</b>
+    </button>`;
 
   // Click active category again to clear it back to "all categories" —
   // there's no separate "Todas" nav item for this facet, unlike folders.
-  $$("#categoryNav .folder-btn").forEach(btn => btn.onclick = () => {
+  $$("#categoryNav .folder-btn[data-category]").forEach(btn => btn.onclick = () => {
     visibleCount = PAGE_SIZE;
     categoryFilter = categoryFilter === btn.dataset.category ? null : btn.dataset.category;
     renderSidebar();
     render();
   });
+  $("#categoryNav .folder-btn[data-duplicates]").onclick = toggleDuplicatesOnly;
 }
 
 function filteredItems() {
@@ -161,7 +174,7 @@ function filteredItems() {
     (categoryFilter === null || x.category === categoryFilter) &&
     (!q || x.name.toLowerCase().includes(q) || x.relativePath.toLowerCase().includes(q)) &&
     (!duplicateIds || duplicateIds.has(x.id)) &&
-    (!hideDuplicates || !duplicateExtraIds || !duplicateExtraIds.has(x.id))
+    (duplicatesOnly || !hideDuplicates || !duplicateExtraIds || !duplicateExtraIds.has(x.id))
   );
   const sort = $("#sort").value;
   items.sort((a,b) => sort === "oldest" ? new Date(a.modified)-new Date(b.modified)
@@ -178,8 +191,8 @@ function render() {
 
   $("#summary").textContent =
     `${allItems.length} arquivos · ${fmtSize(totalSize)}` +
-    `${duplicateIds ? " · mostrando duplicados" : ""}` +
-    `${hideDuplicates ? " · duplicados ocultos" : ""}`;
+    `${duplicatesOnly ? " · só duplicados" : ""}` +
+    `${hideDuplicates && !duplicatesOnly ? " · duplicados ocultos" : ""}`;
 
   $("#empty").classList.toggle("hidden", allItems.length > 0);
   $("#grid").classList.toggle("hidden", allItems.length === 0);
@@ -373,7 +386,7 @@ function closeViewer() {
 }
 
 function syncFilters() {
-  $$(".nav[data-filter], .chip[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === filter && folderFilter === null && !duplicateIds));
+  $$(".nav[data-filter], .chip[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === filter && folderFilter === null));
 }
 
 function setFilter(value) {
@@ -381,7 +394,6 @@ function setFilter(value) {
   filter = value;
   folderFilter = null;
   categoryFilter = null;
-  duplicateIds = null;
   syncFilters();
   renderSidebar();
   render();
@@ -531,13 +543,15 @@ async function confirmMove(event) {
   }
 }
 
-async function findDuplicates() {
-  $("#summary").textContent = "Calculando hashes para encontrar duplicados...";
-  const groups = await ensureDuplicateGroups();
-  duplicateIds = new Set(groups.flatMap(g => g.items.map(x => x.id)));
+async function toggleDuplicatesOnly() {
+  duplicatesOnly = !duplicatesOnly;
   visibleCount = PAGE_SIZE;
-  filter = "all"; folderFilter = null; categoryFilter = null;
-  syncFilters();
+  if (duplicatesOnly) {
+    $("#summary").textContent = "Calculando hashes para encontrar duplicados...";
+    duplicateIds = computeDuplicateIds(await ensureDuplicateGroups());
+  } else {
+    duplicateIds = null;
+  }
   renderSidebar();
   render();
 }
@@ -579,7 +593,6 @@ $("#addFolderRow").onclick = () => {
   bindFolderRowRemovers();
   $("#addFolderRow").disabled = $$(".folder-row").length >= MAX_FOLDERS;
 };
-$("#duplicatesBtn").onclick = findDuplicates;
 $("#hideDuplicatesToggle").onclick = toggleHideDuplicates;
 $("#clearSelection").onclick = () => { selected.clear(); render(); };
 $("#deleteSelected").onclick = () => withBusyButtons(["#deleteSelected"], deleteSelected);

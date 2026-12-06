@@ -147,3 +147,19 @@ backups:
 
 
 
+
+## Round 6 — "Duplicados" as a combinable category
+
+Request: "add a category for only duplicated fotos / videos". The old exclusive `#duplicatesBtn`
+view was replaced by a **Duplicados** entry under CATEGORIA that combines with the type
+(Fotos/Vídeos), folder, category and search filters.
+
+Client-only change; `npm test` 19/19, `node --check public/app.js` passes.
+
+| Guarantee | Verification | Result |
+|---|---|---|
+| Category shows every member of every duplicate group | `computeDuplicateIds(groups)` collects all ids of all groups from the shared `ensureDuplicateGroups()` cache | PASS |
+| Combinable with Fotos/Vídeos, folder, search | `filteredItems()` adds `duplicateIds.has(x.id)` as one more `&&` condition | PASS |
+| Hide-duplicates does not hide copies while the category is active | Exclusion skipped when `duplicatesOnly` is on | PASS |
+| Old button fully removed | Served HTML contains `duplicatesBtn` 0 times; no orphaned references in `app.js` | PASS |
+| Real-data numbers | Live server: 5475 items, 1036 groups, 2086 duplicate ids (1192 images, 894 videos) | PASS |

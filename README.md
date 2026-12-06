@@ -81,15 +81,15 @@ configuração.
   `media/stories`, `media/reels`, `media/archived_posts`). Útil porque, na prática, Stories
   costumam ser a grande maioria do volume de um export e muitas vezes você só quer ver as
   Publicações de verdade.
-- **Duplicados**: calcula hash SHA-256 (via streaming, sem carregar o arquivo inteiro na
-  memória — importante para vídeos grandes) para achar arquivos com conteúdo idêntico entre
-  as pastas configuradas. É comum encontrar duplicados reais entre exports de datas
-  diferentes do mesmo Instagram.
-- **Ocultar duplicados**: ao contrário do botão **Duplicados** (que mostra *só* os
-  duplicados, isoladamente), este é um toggle na barra de ferramentas que oculta as cópias
-  mais antigas de cada grupo de duplicados — mantendo apenas a mais recente visível — e
-  continua combinável com qualquer outro filtro ativo. Pensado para o uso do dia a dia: você
-  continua navegando normalmente, só sem ver as cópias redundantes.
+- **Duplicados** (categoria em CATEGORIA): calcula hash SHA-256 (via streaming, sem carregar
+  o arquivo inteiro na memória — importante para vídeos grandes) e mostra *só* os arquivos com
+  conteúdo idêntico entre as pastas configuradas, todas as cópias de cada grupo. Combina com os
+  outros filtros: use junto com **Fotos** ou **Vídeos** para ver só fotos duplicadas ou só vídeos
+  duplicados, ou com pasta e busca. Clique de novo para desligar. O contador mostra "…" até os
+  hashes serem calculados.
+- **Ocultar duplicados**: toggle na barra de ferramentas que oculta as cópias mais antigas de
+  cada grupo de duplicados — mantendo apenas a mais recente visível — e continua combinável com
+  qualquer outro filtro ativo. Fica sem efeito enquanto a categoria **Duplicados** está ativa.
 
 ### Visualizar
 
